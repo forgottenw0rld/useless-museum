@@ -6,7 +6,7 @@
   --paper: #f4e3c1; --ink: #4a2330; --frame: #74493d; --accent: #a63a46;   /* replaced for every hall */
   --night: #14112a; --light: #f4efe0; --lamp: #ffd866;
 }
-* { box-sizing: border-box; margin: 0; }
+* { box-sizing: border-box; margin: 0; touch-action: manipulation; }   /* two quick taps do not zoom, two fingers still do */
 [hidden] { display: none !important; }
 html { background: var(--night); }
 body {
@@ -96,7 +96,7 @@ html { overflow-x: clip; }
 #name i.held { cursor: grabbing; z-index: 9; color: var(--lamp); }
 #name i.falling { z-index: 9; transition: transform .6s cubic-bezier(.5, 0, .9, .6); pointer-events: none; }
 #telephone { position: absolute; left: 35.6%; top: 70%; width: 52px; height: 52px; transform: translate(-50%, -50%); border: 0; background: none; }
-#scene { touch-action: pan-y; }
+#scene { touch-action: pan-y pinch-zoom; }
 #stage.flip #scene { transform: rotate(180deg); } #stage.grey { filter: grayscale(1); } #stage.shake { animation: shake .12s linear infinite; }
 @keyframes shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-5px, 3px); } 75% { transform: translate(5px, -3px); } }
 #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; } #flash.on { animation: flash .5s ease-out; }
