@@ -289,6 +289,7 @@ $("#enter-quiet").onclick = () => enter(false);
 $("#sound").onclick = () => setSound(!state.sound);
 $("#volume").oninput = (event) => { setVolume(+event.target.value); if (!state.sound && state.volume && inside) setSound(true); };
 document.addEventListener("visibilitychange", () => Sound.sleep(document.hidden));
+for (const name of ["touchend", "click"]) addEventListener(name, () => Sound.wake(), { passive: true });   // after a call or a locked screen a telephone keeps the sound off until the next tap
 $("#again").onclick = () => {
   Object.assign(state, { at: 0, seen: [], touches: 0, pets: 0, finished: false, letters: [], guide: 0, cap: false, receipt: false, open: false, below: false, digits: [], smudges: {},
     backs: [], log: [], awards: {}, did: {}, felt: [], fish: 0, hints: [], director: "", presses: 0, gone: "", returned: false, calls: 0 });   // the sound and the donated things stay

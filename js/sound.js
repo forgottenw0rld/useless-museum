@@ -13,21 +13,40 @@ const loadScript = (file) => loaded[file] ||= new Promise((done) => {
 const AMBIENCE = {};
 
 const Sound = (() => {
-  let audio, master, noise, room = null, timers = [], beds = [], volume = 1;
+  let audio, master, end, noise, room = null, timers = [], beds = [], volume = 1;
   const loudness = () => 1.7 * volume ** 2;             // squared, so that the middle of the slider sounds like the middle
 
   function start() {
     if (audio) { audio.resume(); return; }
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
+    // on an iPhone the sound of a page is otherwise switched off together with the ringer
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* then the ringer decides */ }
     audio = new Context();
+    audio.resume();
     master = audio.createGain();
     master.gain.value = loudness();
-    master.connect(audio.destination);
+    small = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    end = small ? forPhones() : master;
+    end.connect(audio.destination);
     noise = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     loadCat();
+  }
+
+  // The speaker of a telephone is small: it cannot play low sounds, and quiet ones get lost.
+  // So high sounds are lifted there, and every hall has its own level: deep halls are louder, bright halls are quieter
+  const PHONE = { night: 1.1, attic: 0.5, fire: 1.4, rain: 0.45, moon: 1.8, egypt: 0.75, sea: 1.2, cellar: 1, office: 0.55, dino: 0.45, web: 2, minus: 2, yours: 1.6, director: 1.6 };
+  let small = false, base = 1;
+  function forPhones() {
+    const low = audio.createBiquadFilter(), high = audio.createBiquadFilter(), louder = audio.createGain(), limit = audio.createDynamicsCompressor();
+    low.type = "highpass"; low.frequency.value = 140;
+    high.type = "highshelf"; high.frequency.value = 600; high.gain.value = 9;
+    louder.gain.value = 0.95;
+    limit.threshold.value = -6; limit.knee.value = 3; limit.ratio.value = 20; limit.attack.value = 0.002; limit.release.value = 0.12;   // nothing gets rough
+    master.connect(low).connect(high).connect(louder).connect(limit);
+    return limit;
   }
 
   const gain = (value, to) => { const node = audio.createGain(); node.gain.value = value; node.connect(to); return node; };
@@ -143,7 +162,7 @@ const Sound = (() => {
         return source;
       });
       speech[speech.length - 1].onended = shutUp;
-      if (room) room.gain.setTargetAtTime(0.45, audio.currentTime, 0.2);   // the hall is a little quieter meanwhile
+      if (room) room.gain.setTargetAtTime(base * 0.45, audio.currentTime, 0.2);   // the hall is a little quieter meanwhile
       return at - audio.currentTime;
     }).catch(() => 0);
   }
@@ -153,7 +172,7 @@ const Sound = (() => {
     speech[speech.length - 1].onended = null;
     speech.forEach((source) => source.stop());
     speech = [];
-    if (room) room.gain.setTargetAtTime(1, audio.currentTime, 0.4);
+    if (room) room.gain.setTargetAtTime(base, audio.currentTime, 0.4);
   }
   function purr() {
     if (!cat) return;
@@ -188,14 +207,16 @@ const Sound = (() => {
   }
 
   return {
-    get level() { return master; },
+    get level() { return end; },
+    wake() { if (audio && room && audio.state !== "running") audio.resume(); },
     on(hall) {
       start();
       if (!audio) return;
       leave();
       room = audio.createGain();
       room.gain.value = 0;
-      room.gain.setTargetAtTime(1, audio.currentTime + 0.05, 0.5);
+      base = small ? PHONE[hall] || 1 : 1;
+      room.gain.setTargetAtTime(base, audio.currentTime + 0.05, 0.5);
       room.connect(master);
       if (ROOMS[hall]) ROOMS[hall](room); else record(hall, room);
     },
