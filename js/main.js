@@ -270,6 +270,25 @@ function setVolume(value) {
   $("#volume").style.setProperty("--full", value + "%");
 }
 
+// --- two quick taps are two taps. Some telephones zoom the page anyway, so the second one is taken from the browser and pressed by hand
+
+let tapStart = null, lastTap = { at: 0, x: 0, y: 0 };
+document.addEventListener("touchstart", (event) => {
+  tapStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY, button: event.target.closest("button, label") } : null;   // two fingers may zoom
+}, { passive: true });
+document.addEventListener("touchend", (event) => {
+  const touch = event.changedTouches[0], from = tapStart;
+  tapStart = null;
+  if (!from || event.touches.length || Math.hypot(touch.clientX - from.x, touch.clientY - from.y) > 12) return;   // it was a scroll
+  const quick = event.timeStamp - lastTap.at < 400 && Math.hypot(touch.clientX - lastTap.x, touch.clientY - lastTap.y) < 60;
+  lastTap = { at: event.timeStamp, x: touch.clientX, y: touch.clientY };
+  if (!quick || !event.cancelable || event.target.closest("input:not([type=radio])")) return;
+  event.preventDefault();
+  const under = document.elementFromPoint(touch.clientX, touch.clientY);
+  if (under && (from.button ? under.closest("button, label") === from.button : under === event.target))
+    under.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY }));
+}, { passive: false });
+
 // --- buttons, keys and clicks on the picture
 
 $("#next").onclick = () => next(1);
