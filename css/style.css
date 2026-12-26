@@ -69,7 +69,7 @@ h1 { font: 400 15px/1.4 "Press", monospace; }
 #guide[aria-pressed="true"] { color: var(--lamp) !important; }
 
 #controls { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 16px; }
-button { font: 400 24px "Terminal", monospace; cursor: pointer; border-radius: 0; }
+button { user-select: none; -webkit-user-select: none; font: 400 24px "Terminal", monospace; cursor: pointer; border-radius: 0; }
 #controls button, .ticket button { min-height: 48px; padding: 8px 20px; border: 4px solid #4b4478; background: #2a2450; color: var(--light); }
 #controls button:hover, .ticket button:hover { filter: brightness(1.2); }
 #controls button:active, .ticket button:active { transform: translateY(3px); }
