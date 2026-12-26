@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Museum of Useless Things</title>
+  <meta name="claude:search" content="A cozy pixel-art museum of useless things in the browser. Visitors walk through twelve halls set in different eras and universes, read deadpan plaques, touch the objects, pet the cat guard who writes a funny report about them, find letters and a door code, play small pointless games and donate a useless thing of their own.">
+  <meta name="description" content="A small pixel museum of things nobody needs. Open all night. Guarded by a cat.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-hall="night">
+  <main id="museum">
+    <header>
+      <h1><canvas id="cap" width="11" height="6" role="img" aria-label="The guard's cap, now yours" title="The guard's cap, now yours" hidden></canvas><span id="name">Museum of Useless Things</span><small id="sign" hidden></small></h1>
+      <div class="tools">
+        <button id="sound" aria-pressed="false">Sound: off</button>
+        <label id="loud"><span>Volume</span><input id="volume" type="range" min="0" max="100" step="5" value="100"></label>
+      </div>
+      <nav id="halls" aria-label="Halls"></nav>
+    </header>
+
+    <div id="room">
+      <div id="stage">
+        <canvas id="scene" width="192" height="108" role="img" aria-label="A museum hall"></canvas>
+        <button id="envelope" aria-label="Pick up a letter" hidden></button>
+        <button id="telephone" aria-label="Answer the telephone" hidden></button>
+        <p id="caption" role="status" hidden></p>
+        <p id="bubble" role="status" hidden></p>
+        <div id="curtain" hidden><b></b><span></span></div>
+        <div id="flash" aria-hidden="true"></div>
+      </div>
+      <article id="plaque" aria-live="polite">
+        <p class="number"></p>
+        <h2></h2>
+        <p class="made"></p>
+        <p class="text"></p>
+        <p class="from"></p>
+        <p class="behind"></p>
+        <button id="turn">Turn it over</button>
+        <div id="mine" hidden><button id="picture">Get a picture</button><button id="take-back">Take it back</button><button id="rename" hidden>Rename</button></div>
+      </article>
+    </div>
+
+    <div id="controls">
+      <button id="previous" aria-label="Previous exhibit">&larr;</button>
+      <button id="next">Next<span class="long"> exhibit</span> &rarr;</button>
+      <button id="touch">Touch<span class="long"> it</span></button>
+      <button id="pet">Pet<span class="long"> the guard</span></button>
+    </div>
+    <div id="more">
+      <button id="wipe" hidden>Wipe the glass</button>
+      <button id="open-report">Security report</button>
+      <button id="guide" aria-pressed="false">Audio guide</button>
+      <button id="lamp" aria-pressed="false">Lights: on</button>
+      <button id="open-map">Map</button>
+      <button id="open-letters" hidden></button>
+      <button id="open-donate">Donate a thing</button>
+      <button id="open-ticket">Your ticket</button>
+      <button id="open-shop">Gift shop</button>
+      <button id="open-book">Guest book</button>
+      <button id="open-socks">Find the pair</button>
+      <button id="open-duty" hidden>Night shift</button>
+      <button id="forbidden">Do not press</button>
+      <span id="left" hidden>The button has left.</span>
+    </div>
+  </main>
+
+  <div id="entrance" class="cover">
+    <div class="ticket">
+      <p class="small">Admit one</p>
+      <h2>Museum of Useless Things</h2>
+      <p><span class="count"></span> objects from several centuries and a few other universes. None of them will help you.</p>
+      <button id="enter">Take a ticket</button>
+      <button id="enter-quiet" class="plain">Take a quiet ticket, without sound</button>
+      <p class="small late">Open all night. Please do not wake the guard.</p>
+    </div>
+  </div>
+
+  <div id="ending" class="cover" hidden>
+    <div class="ticket">
+      <p class="small">Certificate</p>
+      <h2>You have seen everything</h2>
+      <p>All <span class="count"></span> exhibits, twelve halls and one cat. You touched things <b id="touches"></b>. Nothing you learned here can be used.</p>
+      <p>The museum is proud of you.</p>
+      <button id="my-report" class="plain">Read what the guard wrote about you</button>
+      <button id="stay" data-close data-first>Stay a little longer</button>
+      <button id="again" class="plain">Forget it all and start again</button>
+    </div>
+  </div>
+
+  <div id="letters" class="cover" hidden>
+    <div class="ticket"><h2></h2><div class="list"></div><p class="small"></p><button data-close>Keep it safe</button></div>
+  </div>
+
+  <div id="shop" class="cover" hidden>
+    <div class="ticket"><h2>Gift shop</h2><p class="seller" role="status"></p><div class="list"></div><button data-close data-first>Leave with nothing</button></div>
+  </div>
+
+  <div id="book" class="cover" hidden>
+    <div class="ticket"><h2>Guest book</h2><div class="list"></div><button data-close data-first>Close the book</button></div>
+  </div>
+
+  <div id="donate" class="cover" hidden>
+    <form id="donate-form" class="ticket" autocomplete="off">
+      <h2>Donate a thing</h2>
+      <label for="thing">What is it? The museum will write a very serious plaque.</label>
+      <input id="thing" data-first maxlength="40" placeholder="My broken umbrella">
+      <fieldset><legend>What does it look like?</legend><div id="shapes"></div></fieldset>
+      <p class="answer" role="alert"></p>
+      <button id="donate-send">Donate it</button>
+      <button type="button" class="plain" data-close>I still need it</button>
+      <p class="small">It stays in this browser. Other visitors will not see it.</p>
+    </form>
+  </div>
+
+  <div id="card" class="cover" hidden>
+    <div class="ticket wide"><h2>A picture for a friend</h2><img alt=""><p class="answer" role="status"></p>
+      <div class="pair"><button id="card-save" data-first>Save the picture</button><button id="card-share" class="plain" hidden>Share it</button><button class="plain" data-close>Back to the museum</button></div></div>
+  </div>
+
+  <div id="report" class="cover" hidden>
+    <div class="ticket wide">
+      <h2>Security report</h2>
+      <p class="small">Written by the guard. Nobody asked him to. It never leaves this browser.</p>
+      <div class="verdict" hidden><b></b><span></span><button id="verdict-picture">Get a picture of it</button></div>
+      <button id="ask">Ask for the verdict</button>
+      <div class="columns"><div class="log" tabindex="0" aria-label="What the guard wrote down"></div><div><p class="done"></p><p class="buy"><button id="hint">Give a fish for a hint</button><span id="fish"></span></p><button id="promote" hidden>Become the director</button><ul class="awards" tabindex="0" aria-label="Achievements"></ul></div></div>
+      <button class="plain" data-close data-first>Pretend you have not seen it</button>
+    </div>
+  </div>
+
+  <div id="appoint" class="cover" hidden>
+    <form id="appoint-form" class="ticket" autocomplete="off"><p class="small">The committee has met. It was only me.</p><h2>You are the new director</h2>
+      <label for="title-name">You have done all twenty-five useless things. Nobody has ever got this far without a reason. What name goes on the door?</label>
+      <input id="title-name" data-first maxlength="28" placeholder="Somebody"><p class="answer" role="alert"></p>
+      <button id="accept">Take the office</button><button type="button" class="plain" data-close>Stay a visitor a little longer</button></form>
+  </div>
+
+  <div id="call" class="cover" hidden>
+    <div class="ticket"><h2>Hello?</h2><p class="words"></p><button data-close>Hang up slowly</button></div>
+  </div>
+
+  <div id="lift" class="cover" hidden>
+    <div class="ticket"><h2>The lift</h2><p>Floor &minus;1. The door wants four numbers. The guard has scratched them on the walls of four halls and forgotten why.</p>
+      <p class="display" aria-live="polite">- - - -</p><div class="keys"></div>
+      <p class="answer" role="status"></p><p class="small found"></p><button class="plain" data-close>Take the stairs</button></div>
+  </div>
+
+  <div id="map" class="cover" hidden>
+    <div class="ticket wide"><h2>Map</h2><p class="small">Drawn by the cat, from memory, with one paw. Click on a room to go there.</p>
+      <div id="paper"><canvas id="doodles" width="160" height="110" aria-hidden="true"></canvas></div><button class="plain" data-close data-first>Fold it wrongly</button></div>
+  </div>
+
+  <div id="admit" class="cover" hidden>
+    <form id="admit-form" class="ticket" autocomplete="off"><h2>Your ticket</h2><label for="visitor">What is your name? A made-up one is fine. The cat has one too.</label>
+      <input id="visitor" data-first maxlength="28" placeholder="Somebody"><p class="answer" role="alert"></p>
+      <button id="print">Print it</button><button type="button" class="plain" data-close>Stay unknown</button></form>
+  </div>
+
+  <div id="socks" class="cover" hidden>
+    <div class="ticket"><h2>Find the pair</h2><p>This sock has lost somebody.</p><div class="lost" role="img"></div><p class="answer" role="status"></p><div class="drawer"></div><button class="plain" data-close>Leave them single</button></div>
+  </div>
+
+  <div id="duty" class="cover" hidden>
+    <div class="ticket wide"><h2>Night shift</h2><p class="answer" role="status"></p><div class="bar"><b class="time">00:00</b><span class="score"></span></div>
+      <div id="wallpaper"><button type="button" id="thief" aria-label="Catch the mouse" hidden></button></div>
+      <button id="start-shift">Start the shift</button><button class="plain" data-close>Go home early</button></div>
+  </div>
+
+  <p id="toast" role="status" hidden><b>Useless achievement</b><span></span></p>
+
+  <noscript>The museum needs JavaScript to turn the lights on.</noscript>
+  <script src="js/art.js"></script>
+  <script src="js/exhibits.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/halls.js"></script>
+  <script src="js/donate.js"></script>
+  <script src="js/purr.js"></script>
+  <script src="js/meow.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/life.js"></script>
+  <script src="js/watch.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/toys.js"></script>
+  <script src="js/start.js"></script>
+</body>
+</html>
